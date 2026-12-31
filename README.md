@@ -28,6 +28,18 @@ All of these use the password `Demo-dgmh-2026`. They exist only if you added dem
 | `dispenser.mlowe`, `dispenser.luwuchi`, `dispenser.tchalo`, `dispenser.msumbe`, `dispenser.zunga` | Facility dispenser |
 | `manager` | Hospital manager |
 
+## Put it online
+
+You need a host with PHP 8.0 or newer, MariaDB or MySQL with triggers, and HTTPS.
+
+1. Create an empty database and a database user at the host.
+2. Copy the project to the web folder.
+3. Copy `config.local.example.php` to `config.local.php` on the server and fill it in. Do not put this file on GitHub.
+4. Open `https://YOUR-ADDRESS/install.php` and enter your setup key.
+5. Sign in as the administrator and read **Safety checks** on the dashboard.
+
+A public copy is for demonstration with invented patients only.
+
 ## Run the tests
 
 Open a command window in the `dgmh` folder and run:
@@ -49,7 +61,7 @@ A lost passphrase cannot be recovered.
 The system has been tested only with invented data. Before real patients are entered, DGMH must approve its use and confirm its duties under the Data Protection Act, 2024. Also:
 
 - Do not add demonstration data to the real database.
-- Create a MySQL user with a password and put it in `config.php`.
+- Create a MySQL user with a password and put it in `config.local.php`.
 - Install an HTTPS certificate. Without it, passwords cross the network unprotected, and offline dispensing works only on the server computer.
 - Lock devices with a password. A device used for offline work keeps names from its own location for up to 12 hours, or until sign-out.
 - Confirm the values in `config.php` with the pharmacist.

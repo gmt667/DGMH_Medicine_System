@@ -4,6 +4,8 @@
 if (PHP_SAPI !== 'cli') {
     exit;
 }
+// Set first, so no settings file can point the tests at a real database.
+define('DB_NAME', 'dgmh_test');
 putenv('DGMH_DB_NAME=dgmh_test');
 require __DIR__ . '/../includes/services.php';
 $user = load_user((int) val("SELECT id FROM users WHERE username = 'dispenser'"));

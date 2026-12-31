@@ -117,15 +117,29 @@ function transaction(callable $work)
     }
 }
 
-/** Run a .sql file. Comments use "--" and each statement ends a line with ";". */
-function run_sql_file(PDO $pdo, string $path): void
+/**
+ * Run a .sql file. Comments use "--" and each statement ends a line with ";".
+ * Returns false if the server refused the triggers. Some hosts do not allow
+ * them; the administrator's dashboard then shows a warning.
+ */
+function run_sql_file(PDO $pdo, string $path): bool
 {
+    $complete = true;
     $sql = preg_replace('/^--.*$/m', '', file_get_contents($path));
     foreach (preg_split('/;\s*$/m', $sql) as $statement) {
         if (trim($statement) !== '') {
-            $pdo->exec($statement);
+            try {
+                $pdo->exec($statement);
+            } catch (PDOException $error) {
+                // 1044, 1142, 1227, 1419: this account may not create triggers.
+                if (!str_starts_with(ltrim($statement), 'CREATE TRIGGER') || !in_array($error->errorInfo[1] ?? 0, [1044, 1142, 1227, 1419], true)) {
+                    throw $error;
+                }
+                $complete = false;
+            }
         }
     }
+    return $complete;
 }
 
 function now(): string

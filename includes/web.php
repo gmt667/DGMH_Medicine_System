@@ -27,14 +27,23 @@ set_exception_handler(function (Throwable $error) {
             : 'Nothing was saved. Check that MySQL is running, then try again. The details are in the PHP error log.') . '</p></main></html>';
 });
 
+/** Hosting companies often handle HTTPS in front of PHP and report it in a header. */
+function is_https(): bool
+{
+    return ($_SERVER['HTTPS'] ?? 'off') !== 'off' || (ONLINE && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+}
+
 function start_session(): void
 {
+    if (ONLINE && !is_https()) {
+        header('Location: https://' . preg_replace('/[^A-Za-z0-9.:-]/', '', $_SERVER['HTTP_HOST'] ?? '') . strtok($_SERVER['REQUEST_URI'] ?? '/', "\r\n"), true, 308);
+        exit;
+    }
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
-    $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off';
     session_name('dgmh_session');
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => is_https()]);
     ini_set('session.use_strict_mode', '1');
     ini_set('session.gc_maxlifetime', (string) (SESSION_MINUTES * 60));
     session_start();
@@ -50,6 +59,10 @@ function security_headers(): void
 {
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
     header('X-Content-Type-Options: nosniff');
+    header('X-Robots-Tag: noindex, nofollow');
+    if (ONLINE) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
     header('Referrer-Policy: same-origin');
     header('Cache-Control: no-store');
 }
@@ -426,7 +439,10 @@ function page_start(string $title, string $note = ''): void
         }
         echo '</nav>';
     }
-    echo '<main id="main"' . ($user ? '' : ' class="narrow"') . '><h1>' . e($title) . '</h1>' . ($note ? '<p class="note">' . e($note) . '</p>' : '');
+    if (DEMO_SITE) {
+        $notice = '<div class="message warn"><strong>Demonstration only.</strong> Every patient here is invented. Do not enter real patients.</div>';
+    }
+    echo '<main id="main"' . ($user ? '' : ' class="narrow"') . '>' . ($notice ?? '') . '<h1>' . e($title) . '</h1>' . ($note ? '<p class="note">' . e($note) . '</p>' : '');
     foreach ($_SESSION['flash'] ?? [] as [$kind, $message]) {
         echo '<div class="message ' . $kind . '" role="status">' . e($message) . '</div>';
     }

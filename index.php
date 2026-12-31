@@ -236,7 +236,8 @@ function admin_dashboard(int $days, string $start, string $end): void
     $backup = val("SELECT MAX(created_at) FROM audit_log WHERE action = 'Make backup'");
     $old = !$backup || strtotime($backup) < time() - 2 * 86400;
     $range = period($start, $end);
-    $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off';
+    $https = is_https();
+    $locks = (int) val("SELECT COUNT(*) FROM information_schema.triggers WHERE trigger_schema = DATABASE()");
     $empty = array_column(all('SELECT l.name FROM locations l WHERE l.is_active = 1 AND NOT EXISTS (SELECT 1 FROM users u WHERE u.location_id = l.id AND u.is_active = 1) ORDER BY l.name'), 'name');
     $demo = (int) val("SELECT COUNT(*) FROM batches WHERE supplier = 'Demo supplier'");
     $locked = (int) val('SELECT COUNT(*) FROM users WHERE locked_until > ?', [now()]);
@@ -259,7 +260,8 @@ function admin_dashboard(int $days, string $start, string $end): void
     panel('Sign-ins each day', fn() => day_chart(fill_days(array_column(all("SELECT DATE(created_at) AS day, COUNT(*) AS n FROM audit_log WHERE action = 'Sign in' AND created_at >= ? AND created_at < ? GROUP BY day", $range), 'n', 'day'), $start, $end), 'Sign-ins'));
     panel('Safety checks', fn() => table(['Check' => '', 'Result' => '', 'What to do' => ''], array_map(fn($c) => [$c[0], html($c[1] ? '<span class="badge good">Good</span>' : '<span class="badge bad">Not ready</span>'), $c[1] ? '' : $c[2]], [
         ['Secure connection (HTTPS)', $https, 'Install a certificate before real use.'],
-        ['Database account has a password', DB_PASS !== '' && DB_USER !== 'root', 'Create a MySQL user and enter it in config.php.'],
+        ['Database account has a password', DB_PASS !== '' && DB_USER !== 'root', 'Create a MySQL user and enter it in config.local.php.'],
+        ['The database protects posted records', $locks >= 8, 'This server does not allow triggers. The program still refuses changes, but the database does not.'],
         ['No demonstration data', !$demo, 'Use a new, empty database for real work.'],
         ['Backup in the last 2 days', !$old, 'Make a backup and schedule a daily one.'],
         ['Two or more pharmacists', (int) val("SELECT COUNT(*) FROM users WHERE role = 'PHARMACIST' AND is_active = 1") >= 2, 'One pharmacist cannot approve their own entries.'],

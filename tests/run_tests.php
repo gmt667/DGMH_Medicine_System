@@ -6,6 +6,8 @@
 if (PHP_SAPI !== 'cli') {
     exit;
 }
+// Set first, so no settings file can point the tests at a real database.
+define('DB_NAME', 'dgmh_test');
 putenv('DGMH_DB_NAME=dgmh_test');
 require __DIR__ . '/../includes/demo.php';
 require __DIR__ . '/../includes/backup.php';
@@ -78,6 +80,9 @@ function database_refuses(callable $work): void
 $server = connect(false);
 $server->exec('DROP DATABASE IF EXISTS dgmh_test');
 $server->exec('CREATE DATABASE dgmh_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+if (val('SELECT DATABASE()') !== 'dgmh_test') {
+    exit("Stopped: the tests are not connected to dgmh_test.\n");
+}
 run_sql_file(db(), __DIR__ . '/../sql/schema.sql');
 $places = demo_locations();
 $u = demo_users($places);

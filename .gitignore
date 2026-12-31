@@ -1,6 +1,9 @@
 # Backups hold patient records
 *.bak
 
+# Private settings
+config.local.php
+
 # Local files
 *.log
 .vscode/

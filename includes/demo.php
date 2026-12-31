@@ -19,9 +19,9 @@ function demo_locations(): array
 }
 
 /** Create users and return them by username. */
-function demo_users(array $places): array
+function demo_users(array $places, string $password = DEMO_PASSWORD): array
 {
-    $hash = password_hash(DEMO_PASSWORD, PASSWORD_DEFAULT);
+    $hash = password_hash($password, PASSWORD_DEFAULT);
     $list = [['pharmacist', 'Pharmacist One', 'PHARMACIST', 'OPD'], ['pharmacist2', 'Pharmacist Two', 'PHARMACIST', 'OPD'], ['stores', 'Stores Officer', 'STORES', 'STORE'],
         ['dispenser', 'OPD Dispenser', 'DISPENSER', 'OPD'], ['manager', 'Hospital Manager', 'MANAGER', null]];
     foreach (['MALE' => 'male', 'FEMALE' => 'female', 'PAED' => 'paediatric', 'MAT' => 'maternity', 'EYE' => 'eye'] as $code => $name) {
@@ -77,17 +77,17 @@ function demo_dispense(array $user, int $patient, array $lines, string $when, st
 }
 
 /** Fill an empty database. Returns the planted errors. */
-function load_demo(): array
+function load_demo(string $password = DEMO_PASSWORD): array
 {
     if (val('SELECT COUNT(*) FROM stock_movements') > 0) {
         throw new RuleError('This database already has stock records.');
     }
-    return transaction(function () {
+    return transaction(function () use ($password) {
         mt_srand(2026);
         $at = fn(int $daysAgo, int $hour = 9, int $minute = 0) => date('Y-m-d H:i:s', strtotime("-$daysAgo days $hour:" . sprintf('%02d', $minute)));
         $expiry = fn(int $days) => date('Y-m-d', strtotime("+$days days"));
         $places = demo_locations();
-        $users = demo_users($places);
+        $users = demo_users($places, $password);
         $med = demo_medicines();
         $store = $users['stores'];
 

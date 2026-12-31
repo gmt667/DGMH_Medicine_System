@@ -19,6 +19,7 @@ header('Cache-Control: no-cache');
 <body>
 <header><strong><?= APP_NAME ?></strong><span class="who"><a href="index.php">Back to the main system</a></span></header>
 <main id="offline-app" class="wide">
+<?php if (DEMO_SITE): ?><div class="message warn"><strong>Demonstration only.</strong> Every patient here is invented. Do not enter real patients.</div><?php endif ?>
 <h1>Offline dispensing</h1>
 <p><span id="state" class="badge">Checking the connection</span> <span id="copy-time"></span></p>
 <p class="note">Use this page when the network is down. Entries stay on this device until they are sent.</p>

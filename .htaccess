@@ -1,5 +1,5 @@
 Options -Indexes
 DirectoryIndex index.php
-<FilesMatch "^(config\.php|README\.md|\..*)$">
+<FilesMatch "^(config\.php|config\.local.*|README\.md|\..*)$">
     Require all denied
 </FilesMatch>
