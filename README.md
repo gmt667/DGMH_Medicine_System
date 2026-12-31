@@ -38,6 +38,8 @@ You need a host with PHP 8.0 or newer, MariaDB or MySQL with triggers, and HTTPS
 4. Open `https://YOUR-ADDRESS/install.php` and enter your setup key.
 5. Sign in as the administrator and read **Safety checks** on the dashboard.
 
+On a host that uses Docker, such as Railway, the `Dockerfile` builds the web server. Set these variables there instead of making `config.local.php`: `DGMH_DB_HOST`, `DGMH_DB_PORT`, `DGMH_DB_NAME`, `DGMH_DB_USER`, `DGMH_DB_PASS`, `DGMH_ONLINE=1`, `DGMH_DEMO_SITE=1` and `DGMH_SETUP_KEY`.
+
 A public copy is for demonstration with invented patients only.
 
 ## Run the tests

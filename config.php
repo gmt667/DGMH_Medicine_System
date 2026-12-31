@@ -19,9 +19,9 @@ defined('DB_USER') || define('DB_USER', getenv('DGMH_DB_USER') ?: 'root');
 defined('DB_PASS') || define('DB_PASS', getenv('DGMH_DB_PASS') ?: '');
 
 // Online hosting
-defined('ONLINE') || define('ONLINE', false);        // true on a public server: forces HTTPS
-defined('DEMO_SITE') || define('DEMO_SITE', false);  // true shows "demonstration only" on every page
-defined('SETUP_KEY') || define('SETUP_KEY', '');     // needed to open install.php on a public server
+defined('ONLINE') || define('ONLINE', getenv('DGMH_ONLINE') === '1');        // true on a public server: forces HTTPS
+defined('DEMO_SITE') || define('DEMO_SITE', getenv('DGMH_DEMO_SITE') === '1');  // true shows "demonstration only" on every page
+defined('SETUP_KEY') || define('SETUP_KEY', getenv('DGMH_SETUP_KEY') ?: '');     // needed to open install.php on a public server
 
 // Hospital rules. Confirm these with the pharmacist.
 const OVERDUE_DAYS = 3;             // a transfer is overdue after this many days
