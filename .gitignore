@@ -1,0 +1,9 @@
+# Backups hold patient records
+*.bak
+
+# Local files
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,77 @@
+
+Stock and vouchers
+  pass  A supplier receipt adds stock with batch, user and reference
+  pass  The same delivery reference cannot be entered twice
+  pass  Expired stock cannot be received
+  pass  A batch cannot have two expiry dates
+  pass  Quantities must be whole numbers above zero
+  pass  A complete transfer to MLO moves stock once
+  pass  A complete transfer to LUW moves stock once
+  pass  A complete transfer to TCH moves stock once
+  pass  A complete transfer to MSU moves stock once
+  pass  A complete transfer to ZUN moves stock once
+  pass  Medicine in transit is in neither balance
+  pass  400 issued and 380 counted credits 380 and leaves 20 outstanding
+  pass  A difference is closed only when all of it is explained
+  pass  An excess count is flagged and can be corrected at the store
+  pass  Issue takes the batch that expires first and splits when needed
+  pass  A blocked batch is never issued
+  pass  A voucher cannot be issued or received twice
+  pass  Approval cannot be above the request, and rejection needs a reason
+  pass  A return to the store must be counted before it is added
+  pass  A wrong receipt is reversed, and both entries stay on the card
+  pass  A count changes stock only after another person approves it
+
+Dispensing to patients
+  pass  Dispensing saves patient, batch, user and time, and reduces stock
+  pass  Every dispensing record has exactly one matching stock movement
+  pass  A part supply keeps the balance owed and records the shortage
+  pass  When nothing is in stock, no stock moves and the request is counted
+  pass  A completed prescription cannot be given again
+  pass  More than the amount owed is refused
+  pass  The same prescription entered again gives a warning
+  pass  The check of label and instructions is required
+  pass  A guardian must be named
+  pass  A ward gives medicine from its own stock
+  pass  A wrong entry is reversed: stock and the amount owed go back
+  pass  Medicine brought back is quarantined, not added to stock
+  pass  An expired or blocked batch cannot be given
+  pass  A failure in the middle of dispensing saves nothing
+
+Access, privacy and offline work
+  pass  A person cannot approve their own request
+  pass  A person cannot approve their own count or loss
+  pass  Roles cannot do the work of other roles
+  pass  Staff cannot receive or return stock for another location
+  pass  The database refuses to change or delete posted records
+  pass  Five wrong passwords lock the account
+  pass  Weak passwords are refused
+  pass  An offline entry saves the patient, prescription and stock together
+  pass  Sending an offline entry again does not reduce stock twice
+  pass  Two devices that use the same last stock are both kept and flagged
+  pass  An offline entry can be sent only by the person who made it
+  pass  Damaged offline entries are refused and save nothing
+  pass  An offline entry from a blocked batch is kept and flagged
+
+Reports and backup
+  pass  Consumption leaves out days without stock
+  pass  Demo data has 60 patients and 200 dispensing records
+  pass  Table 4: 1,000 tablets = 600 + 300 + 75 + 5 + 20
+  pass  Every batch is fully accounted for
+  pass  The reconciliation report finds all 10 planted errors and no others
+  pass  The report still shows each error after the counts are approved
+  pass  Report totals match an independent tally of the records
+  pass  A period report starts with the closing balance of the period before
+  pass  A backup is encrypted, needs the right passphrase and restores everything
+
+Dashboards
+  pass  Patients each day agree with a separate count of the records
+  pass  A reversed entry no longer counts as a patient served
+  pass  The share filled on the first visit counts part supplies as not filled
+  pass  Every role can open its dashboard, and only dispensing staff see names
+
+Two users at the same time
+  pass  Eight users who want the last 20 tablets: only one gets them
+
+------------------------------------------------------------
+62 passed, 0 failed
