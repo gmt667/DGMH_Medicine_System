@@ -258,6 +258,17 @@ test('A count changes stock only after another person approves it', function () 
     same(990, balance($places['STORE'], $b));
 });
 
+test('A request can be withdrawn only by its maker, and only before a decision', function () use ($u, $med) {
+    $id = request_medicine($u['dispenser'], [['medicine' => $med['PARA'], 'quantity' => 50]]);
+    refused('Only the person', fn() => withdraw_request($u['receiver.mlowe'], $id, 'x'));
+    withdraw_request($u['dispenser'], $id, 'Wrong medicine');
+    same('REJECTED', val('SELECT status FROM vouchers WHERE id = ?', [$id]));
+    refused('another stage', fn() => approve_voucher($u['pharmacist'], $id));
+    $id = request_medicine($u['dispenser'], [['medicine' => $med['PARA'], 'quantity' => 50]]);
+    approve_voucher($u['pharmacist'], $id);
+    refused('another stage', fn() => withdraw_request($u['dispenser'], $id, 'x'));
+});
+
 // ------------------------------------------------------ patient dispensing
 
 group('Dispensing to patients');
@@ -371,6 +382,17 @@ test('A failure in the middle of dispensing saves nothing', function () use ($pl
     $line = prescription_lines($rx)[0]['id'];
     refused('batch', fn() => give($rx, 'dispenser', ['items' => [['line' => $line, 'batch' => $b, 'quantity' => 10], ['line' => $line, 'batch' => 999999, 'quantity' => 10]]]));
     same([100, 0, 0], [balance($places['OPD'], $b), val('SELECT COUNT(*) FROM handovers'), val('SELECT COUNT(*) FROM dispensings')]);
+});
+
+test('A patient’s details can be corrected, and the log does not show the name', function () use ($u) {
+    $p = patient();
+    correct_patient($u['dispenser'], $p, 'Right  Name', 'M', 1991, 'Spelling');
+    same(['Right Name', 'M', 1991], array_values(one('SELECT name, sex, birth_year FROM patients WHERE id = ?', [$p])));
+    same('Changed: name, sex, birth year', val("SELECT detail FROM audit_log WHERE action = 'Correct patient'"));
+    refused('Nothing was changed', fn() => correct_patient($u['dispenser'], $p, 'Right Name', 'M', 1991, 'x'));
+    refused('Only the location', fn() => correct_patient($u['dispenser.mlowe'], $p, 'Other', 'M', 1991, 'x'));
+    refused('future', fn() => correct_patient($u['pharmacist'], $p, 'Other', 'M', 2999, 'x'));
+    refused('dispensing', fn() => correct_patient($u['manager'], $p, 'Other', 'M', 1991, 'x'));
 });
 
 // ------------------------------------------------ access, privacy, offline

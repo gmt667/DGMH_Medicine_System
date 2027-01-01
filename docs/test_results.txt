@@ -21,6 +21,7 @@ Stock and vouchers
   pass  A return to the store must be counted before it is added
   pass  A wrong receipt is reversed, and both entries stay on the card
   pass  A count changes stock only after another person approves it
+  pass  A request can be withdrawn only by its maker, and only before a decision
 
 Dispensing to patients
   pass  Dispensing saves patient, batch, user and time, and reduces stock
@@ -37,6 +38,7 @@ Dispensing to patients
   pass  Medicine brought back is quarantined, not added to stock
   pass  An expired or blocked batch cannot be given
   pass  A failure in the middle of dispensing saves nothing
+  pass  A patient’s details can be corrected, and the log does not show the name
 
 Access, privacy and offline work
   pass  A person cannot approve their own request
@@ -74,4 +76,4 @@ Two users at the same time
   pass  Eight users who want the last 20 tablets: only one gets them
 
 ------------------------------------------------------------
-62 passed, 0 failed
+64 passed, 0 failed

@@ -68,6 +68,9 @@ if ($rx['status'] === 'OPEN') {
         }
     }
     table(['Medicine' => '', 'Batch, earliest expiry first' => '', 'Expires' => '', 'Stock here' => 'n', 'Give now' => 'n'], $rows);
+    if ($any) {
+        echo '<p><a class="button second" href="label.php?prescription=' . $id . '" target="_blank">Print labels</a> Print and attach the labels before you check the medicine.</p>';
+    }
     $ward = $user['location_kind'] === 'WARD';
     echo '<div class="grid">' . choice($any ? 'Collected by' : 'Who was told', 'collected_by', ['PATIENT' => 'Patient', 'GUARDIAN' => 'Parent or guardian', 'WARD' => 'Given on the ward'], $ward ? 'WARD' : '')
         . '<div id="guardian" class="field"><label for="g">Guardian’s name</label><input id="g" name="guardian_name" maxlength="100" value="' . e(old('guardian_name')) . '"></div></div>'
@@ -83,6 +86,7 @@ table(['Date' => '', 'Medicine' => '', 'Batch' => '', 'Quantity' => 'n', 'Dispen
     $notes .= $g['brought_back'] > 0 ? e("{$g['brought_back']} brought back, quarantined. ") : '';
     $notes .= $g['was_offline'] ? 'Entered offline. ' : '';
     if (!$g['reversed']) {
+        $notes .= '<a href="label.php?handover=' . $g['handover_id'] . '" target="_blank">Print label again</a>';
         $hidden = '<input type="hidden" name="dispensing" value="' . $g['id'] . '">';
         $notes .= '<details><summary>Patient brought medicine back</summary><form method="post" class="inline">' . form_token('return') . $hidden . '<label>Quantity<input type="number" name="quantity" min="1" max="' . ($g['quantity'] - $g['brought_back'])
             . '" required></label><label>Reason<input name="reason" required maxlength="250"></label><button class="second">Save</button></form></details>';

@@ -12,13 +12,21 @@ handle_post(['reverse' => function () use ($user, $back) {
     return ['The entry was reversed. Both entries stay on the card.', $back];
 }]);
 $medicine = $medicineId ? one('SELECT * FROM medicines WHERE id = ?', [$medicineId]) : null;
+if ($medicine && get_text('format') === 'csv') {
+    $card = stock_card($place, $medicineId, $start, $end);
+    audit($user, 'Download report', 'stock card', medicine_label($medicine) . ", $start to $end");
+    $columns = array_fill_keys(['Date', 'Reference', 'Entry', 'Batch', 'In', 'Out', 'Balance', 'Entered by', 'Remarks'], '');
+    send_csv("stock_card_{$medicine['code']}_{$start}_to_{$end}", $columns, [[$start, '', 'Opening balance', '', '', '', $card['opening'], '', ''], ...array_map(fn($r) => [
+        $r['occurred_at'], $r['reference'], MOVEMENT_NAMES[$r['kind']], $r['batch_number'], $r['quantity'] > 0 ? $r['quantity'] : '', $r['quantity'] < 0 ? -$r['quantity'] : '',
+        $r['balance'], $r['full_name'], trim(($r['reverses_id'] ? 'Reversal. ' : '') . $r['reason'])], $card['rows'])]);
+}
 page_start('Stock card' . ($medicine ? ': ' . medicine_label($medicine) : ''), $medicine ? '' : 'Choose a medicine to see its card.');
 ?>
 <form class="inline">
     <?php if ($everywhere): ?><label>Location <select name="location"><?= options(location_options(), $place, null) ?></select></label><?php endif ?>
     <label>Medicine <select name="medicine" required><?= options(medicine_options(), $medicineId) ?></select></label>
     <label>From <input type="date" name="start" value="<?= e($start) ?>"></label><label>To <input type="date" name="end" value="<?= e($end) ?>"></label>
-    <button>Show</button><button type="button" class="second" data-print>Print</button>
+    <button>Show</button><button class="second" name="format" value="csv">Download CSV</button><button type="button" class="second" data-print>Print</button>
 </form>
 <?php
 if ($medicine) {

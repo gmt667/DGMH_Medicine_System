@@ -18,6 +18,10 @@ handle_post([
         reject_voucher($user, $id, post('note'));
         return ['The voucher was rejected.', $here];
     },
+    'withdraw' => function () use ($user, $id, $here) {
+        withdraw_request($user, $id, post('note'));
+        return ['The request was withdrawn.', $here];
+    },
     'issue' => function () use ($user, $id, $here) {
         issue_voucher($user, $id, post('collected_by'));
         return ['The medicine was issued. It stays in transit until the receiver counts it.', $here];
@@ -43,14 +47,14 @@ page_start($voucher['number'], $isReturn ? 'Return to the main store' : 'Requisi
     <div><dt>From</dt><dd><?= e($voucher['source']) ?></dd></div>
     <div><dt>To</dt><dd><?= e($voucher['destination']) ?></dd></div>
     <div><dt>Prepared by</dt><dd><?= e($voucher['requester']) ?><br><?= dt($voucher['requested_at']) ?></dd></div>
-    <?php if ($voucher['approver']): ?><div><dt><?= $status === 'REJECTED' ? 'Rejected by' : 'Approved by' ?></dt><dd><?= e($voucher['approver']) ?><br><?= dt($voucher['approved_at']) ?></dd></div><?php endif ?>
+    <?php if ($voucher['approver']): ?><div><dt><?= $status !== 'REJECTED' ? 'Approved by' : ($voucher['approved_by'] == $voucher['requested_by'] ? 'Withdrawn by' : 'Rejected by') ?></dt><dd><?= e($voucher['approver']) ?><br><?= dt($voucher['approved_at']) ?></dd></div><?php endif ?>
     <?php if ($voucher['issuer']): ?><div><dt>Issued by</dt><dd><?= e($voucher['issuer']) ?><br><?= dt($voucher['issued_at']) ?></dd></div><?php endif ?>
     <?php if ($voucher['collected_by']): ?><div><dt>Collected by</dt><dd><?= e($voucher['collected_by']) ?></dd></div><?php endif ?>
     <?php if ($voucher['receiver']): ?><div><dt>Counted by</dt><dd><?= e($voucher['receiver']) ?><br><?= dt($voucher['received_at']) ?></dd></div><?php endif ?>
     <?php if ($voucher['paper_number']): ?><div><dt>Paper RIV</dt><dd><?= e($voucher['paper_number']) ?></dd></div><?php endif ?>
 </dl>
 <?php
-foreach (['comments' => 'Comments', 'decision_note' => 'Pharmacist’s note'] as $key => $title) {
+foreach (['comments' => 'Comments', 'decision_note' => 'Decision note'] as $key => $title) {
     if ($voucher[$key]) {
         echo "<p><strong>$title:</strong> " . e($voucher[$key]) . '</p>';
     }
@@ -66,6 +70,10 @@ if ($status === 'REQUESTED' && $user['role'] === 'PHARMACIST' && !$own) {
     echo field('Note (required if you reject)', 'note', 'text', '', 'maxlength="250"') . '<div class="actions"><button>Approve</button><button name="action" value="reject" class="danger" data-confirm="Reject this request?">Reject</button></div></form>';
 } elseif (!$parts) {
     table(['Medicine' => '', 'Unit' => '', 'Balance at requester' => 'n', 'Requested' => 'n', 'Approved' => 'n'], array_map(fn($l) => [$l['label'], $l['unit'], $l['stock_balance'], $l['requested'], $l['approved'] ?? ''], $lines));
+}
+if ($status === 'REQUESTED' && $own) {
+    echo '<form method="post" class="box">' . form_token('withdraw') . field('Reason for withdrawing this request', 'note', 'text', '', 'required maxlength="200"')
+        . '<div class="actions"><button class="danger" data-confirm="Withdraw this request?">Withdraw request</button></div></form>';
 }
 if ($status === 'APPROVED' && $user['role'] === 'STORES') {
     echo '<h2>Batches to pick</h2><p class="note">These batches expire first. Take exactly these quantities.</p>';

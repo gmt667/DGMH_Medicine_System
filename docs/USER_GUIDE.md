@@ -6,6 +6,7 @@ The first page after sign-in is your dashboard. **To do now** lists only work th
 - **Approve a request:** Vouchers, open the RIV, change a quantity if needed, then Approve.
 - **Explain a delivery difference:** open the voucher marked "Difference found", choose what happened and write a note.
 - **Approve a count or loss:** Counts and losses. You cannot approve your own.
+- **Correct a patient's details:** open the patient, then "Correct the patient's details".
 - **Recall a batch:** Batches and trace, open the batch, enter a reason, then Block. The page lists every patient who received it.
 - **Correct a wrong dispensing entry:** open the prescription, choose "Wrong entry", give a reason, then Reverse.
 
@@ -17,7 +18,7 @@ The first page after sign-in is your dashboard. **To do now** lists only work th
 ## Dispenser and ward nurse
 1. Open **Patients** and search. Register the patient if they are new.
 2. Choose **Enter a prescription** and copy what the prescriber wrote.
-3. Take the batches shown on the screen.
+3. Take the batches shown on the screen. Choose **Print labels** and attach them. If the label has an empty line, write the prescriber's instructions by hand.
 4. Check the patient, medicine, strength, quantity and label. Give the instructions.
 5. Choose who collected the medicine, then **Confirm and hand over**.
 
@@ -32,6 +33,7 @@ During a power failure, use the paper form and enter it later.
 
 ## Facility receiving officer
 - **Request medicine:** Vouchers, then Request medicine.
+- **Withdraw a wrong request:** open the voucher before the pharmacist decides, enter a reason, then Withdraw request.
 - **Receive a delivery:** count the medicine first, open the voucher marked "In transit", and enter what you counted.
 
 ## Hospital manager

@@ -427,7 +427,7 @@ function page_start(string $title, string $note = ''): void
     $here = basename($_SERVER['SCRIPT_NAME']);
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'
         . e($title) . ' | ' . APP_NAME . '</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js" defer></script></head><body'
-        . ($user && can_dispense($user) ? ' data-offline="' . e($user['username']) . '"' : '') . '><a class="skip" href="#main">Skip to content</a>';
+        . ($user && can_dispense($user) ? ' data-offline="' . e($user['username']) . '"' : '') .  ($here === 'label.php' ? ' class="no-heading"' : '') . '><a class="skip" href="#main">Skip to content</a>';
     if ($user) {
         echo '<header><button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button><strong>' . APP_NAME . '</strong><span class="who">'
             . e($user['full_name']) . '<small>' . e(ROLE_NAMES[$user['role']] . ($user['location_name'] ? ', ' . $user['location_name'] : ''))
@@ -442,7 +442,8 @@ function page_start(string $title, string $note = ''): void
     if (DEMO_SITE) {
         $notice = '<div class="message warn"><strong>Demonstration only.</strong> Every patient here is invented. Do not enter real patients.</div>';
     }
-    echo '<main id="main"' . ($user ? '' : ' class="narrow"') . '>' . ($notice ?? '') . '<h1>' . e($title) . '</h1>' . ($note ? '<p class="note">' . e($note) . '</p>' : '');
+    $printed = $user ? '<div class="print-only print-head"><strong>David Gordon Memorial Hospital</strong><br>' . APP_NAME . '<br>Printed ' . dt(now()) . ' by ' . e($user['full_name']) . '</div>' : '';
+    echo '<main id="main"' . ($user ? '' : ' class="narrow"') . '>' . $printed . ($notice ?? '') . '<h1>' . e($title) . '</h1>' . ($note ? '<p class="note">' . e($note) . '</p>' : '');
     foreach ($_SESSION['flash'] ?? [] as [$kind, $message]) {
         echo '<div class="message ' . $kind . '" role="status">' . e($message) . '</div>';
     }

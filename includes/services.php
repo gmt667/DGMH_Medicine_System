@@ -395,6 +395,20 @@ function reject_voucher(array $user, int $id, string $note): void
     });
 }
 
+/** The requester takes back a request that nobody has decided yet. */
+function withdraw_request(array $user, int $id, string $reason): void
+{
+    transaction(function () use ($user, $id, $reason) {
+        $voucher = voucher_at($id, 'REQUESTED');
+        if ($voucher['requested_by'] != $user['id']) {
+            throw new NotAllowed('Only the person who made the request can withdraw it.');
+        }
+        $reason = text($reason, 'Reason', 200);
+        update('vouchers', $id, ['status' => 'REJECTED', 'approved_by' => $user['id'], 'approved_at' => now(), 'decision_note' => "Withdrawn: $reason"]);
+        audit($user, 'Withdraw request', $voucher['number'], $reason);
+    });
+}
+
 /** Take the approved quantities from the batches that expire first. */
 function issue_voucher(array $user, int $id, string $collectedBy = '', ?string $when = null): void
 {
@@ -560,26 +574,56 @@ function register_patient(array $user, $name, $sex, $birthYear, string $number =
         if ($clientRef && ($id = val('SELECT id FROM patients WHERE client_ref = ?', [$clientRef]))) {
             return (int) $id;
         }
-        $name = preg_replace('/\s+/', ' ', text($name, 'Patient name', 120));
-        $birthYear = whole($birthYear, 'Year of birth', 1900);
-        if ($birthYear > (int) date('Y')) {
-            throw new RuleError('The year of birth cannot be in the future.');
-        }
-        if (!in_array($sex, ['F', 'M'], true)) {
-            throw new RuleError("Choose the patient's sex.");
-        }
+        $details = check_patient_details($name, $sex, $birthYear);
         $number = mb_strtoupper(optional($number, 'Patient number', 30));
         if ($number !== '' && val('SELECT id FROM patients WHERE number = ?', [$number])) {
             throw new RuleError("Patient number $number is already registered. Search for it instead.");
         }
         $number = $number ?: next_number('P');
-        $id = insert('patients', [
-            'number' => $number, 'name' => $name, 'sex' => $sex, 'birth_year' => $birthYear, 'location_id' => $user['location_id'],
+        $id = insert('patients', $details + [
+            'number' => $number, 'location_id' => $user['location_id'],
             'registered_by' => $user['id'], 'client_ref' => $clientRef, 'created_at' => $when ?? now(),
         ]);
         audit($user, 'Register patient', $number);
         return $id;
     });
+}
+
+/** Correct a patient's details. The number never changes. */
+function correct_patient(array $user, int $id, $name, $sex, $birthYear, string $reason): void
+{
+    transaction(function () use ($user, $id, $name, $sex, $birthYear, $reason) {
+        require_dispenser($user);
+        $old = one('SELECT * FROM patients WHERE id = ? FOR UPDATE', [$id]);
+        if (!$old) {
+            throw new RuleError('This patient was not found.');
+        }
+        if ($user['role'] !== 'PHARMACIST' && $old['location_id'] != $user['location_id']) {
+            throw new NotAllowed('Only the location that registered this patient, or a pharmacist, can correct the details.');
+        }
+        $new = check_patient_details($name, $sex, $birthYear);
+        $reason = text($reason, 'Reason', 200);
+        $changed = array_keys(array_filter($new, fn($value, $key) => $value != $old[$key], ARRAY_FILTER_USE_BOTH));
+        if (!$changed) {
+            throw new RuleError('Nothing was changed.');
+        }
+        update('patients', $id, $new);
+        // Managers can read the log, so it names the fields and not their contents.
+        audit($user, 'Correct patient', $old['number'], 'Changed: ' . str_replace('_', ' ', implode(', ', $changed)));
+    });
+}
+
+function check_patient_details($name, $sex, $birthYear): array
+{
+    $name = preg_replace('/\s+/', ' ', text($name, 'Patient name', 120));
+    $birthYear = whole($birthYear, 'Year of birth', 1900);
+    if ($birthYear > (int) date('Y')) {
+        throw new RuleError('The year of birth cannot be in the future.');
+    }
+    if (!in_array($sex, ['F', 'M'], true)) {
+        throw new RuleError("Choose the patient's sex.");
+    }
+    return ['name' => $name, 'sex' => $sex, 'birth_year' => $birthYear];
 }
 
 /** Find an earlier prescription for the same medicine, to stop double supply. */

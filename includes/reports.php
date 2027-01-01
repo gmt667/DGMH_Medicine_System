@@ -218,7 +218,7 @@ function dispensing_register(string $start, string $end, ?int $locationId = null
 {
     $params = period($start, $end);
     $where = filter('h.location_id', $locationId, $params) . filter('d.batch_id', $batchId, $params) . filter('p.patient_id', $patientId, $params);
-    return with_labels(all("SELECT d.id, d.quantity, h.occurred_at, h.collected_by, h.guardian_name, h.was_offline, h.prescription_id,
+    return with_labels(all("SELECT d.id, d.quantity, h.occurred_at, h.collected_by, h.guardian_name, h.was_offline, h.prescription_id, h.id AS handover_id,
             l.name AS location, u.full_name AS dispenser, pt.id AS patient_id, pt.number AS patient_number, pt.name AS patient_name,
             p.number AS prescription_number, b.id AS batch_id, b.number AS batch_number, m.name, m.strength, m.form, m.unit,
             (SELECT COUNT(*) FROM stock_movements s WHERE s.dispensing_id = d.id AND s.reverses_id IS NOT NULL) AS reversed,

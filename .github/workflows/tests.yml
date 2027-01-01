@@ -1,0 +1,48 @@
+# Runs the automatic tests on every change, with the oldest and a recent version.
+name: Tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.0', database: 'mariadb:10.4' }
+          - { php: '8.2', database: 'mariadb:10.11' }
+          - { php: '8.3', database: 'mysql:8.0' }
+    name: PHP ${{ matrix.php }}, ${{ matrix.database }}
+    services:
+      db:
+        image: ${{ matrix.database }}
+        env: { MYSQL_ROOT_PASSWORD: test-only }
+        ports: ['3306:3306']
+    env: { DGMH_DB_USER: root, DGMH_DB_PASS: test-only }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '${{ matrix.php }}', extensions: 'pdo_mysql, mbstring, openssl' }
+      - name: Wait for the database
+        run: for i in $(seq 60); do php -r 'new PDO("mysql:host=127.0.0.1", "root", "test-only");' 2>/dev/null && exit 0; sleep 2; done; exit 1
+      - run: php tests/run_tests.php
+  windows:
+    runs-on: windows-latest
+    name: Windows with XAMPP's PHP and MariaDB versions
+    env: { DGMH_DB_USER: root, DGMH_DB_PASS: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.2', extensions: 'pdo_mysql, mbstring, openssl' }
+      - name: Start MariaDB 10.4
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://archive.mariadb.org/mariadb-10.4.32/winx64-packages/mariadb-10.4.32-winx64.zip -OutFile db.zip
+          Expand-Archive db.zip C:\db
+          $bin = 'C:\db\mariadb-10.4.32-winx64\bin'
+          & "$bin\mysql_install_db.exe" --datadir=C:\db\data
+          Start-Process "$bin\mysqld.exe" -ArgumentList '--datadir=C:\db\data', '--port=3306'
+          for ($i = 0; $i -lt 30; $i++) { & "$bin\mysqladmin.exe" -u root -h 127.0.0.1 ping 2>$null; if ($LASTEXITCODE -eq 0) { exit 0 }; Start-Sleep 2 }
+          exit 1
+      - run: php tests/run_tests.php
